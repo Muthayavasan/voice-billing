@@ -1,0 +1,58 @@
+/* Design tokens. Sizes and structure follow the Midalloy / MTR style guide; the brand block is this shop's own:
+   navy and cobalt. Mint means "on": the chosen key, the open page, the total. */
+:root {
+  /* brand (swap for another shop) */
+  --primary: #2348d8; --primary-hover: #2f56ea; --key-edge: #142c8f; --primary-light: #e6ecff; --primary-tint: #cbd7ff; --on-primary: #ffffff;
+  --link: #1f3fc0; --text-heading: #14234f;
+  --accent: #8ff0b4; --accent-edge: #2c9a5c; --on-accent: #0c1836;
+  --sidebar-bg-start: #14234f; --sidebar-bg-end: #0c1836; --sidebar-text: #e8ecf8; --sidebar-text-muted: #a9b5d6; --sidebar-active: #c4f8d6; --sidebar-hover: #ffffff14;
+  --shadow-outline: 0 0 0 3px rgba(35, 72, 216, 0.18);
+  --stage: #0c1836; --stage-off: #243560; --stage-mid: #2a2f9c; --stage-glow: #1c74d6; --stage-text: #c9d3ee;
+  --feather: #58a6ff; --feather-speaking: #c3a6ff; --feather-done: #8ff0b4;
+  --eye-light: #4d78ff; --eye: #1a2fae; --eye-ring: #3cc9e0; --eye-ring-hover: #6fdcee; --eye-gap: #12245c;
+
+  /* surfaces + text */
+  --card: #ffffff; --bg: #eceff7; --glow: url('/glow-light.webp'); --background-subtle: #f0f3fa; --bg-hover: #f4f6fd; --bg-table-header: #f0f3fa; --bg-table-row: #f7f9fd;
+  --text: #181D27; --text-secondary: #374151; --text-tertiary: #555555; --muted: #5b6b80;
+  --border: #dbe1ef; --border-secondary: #bfc9df;
+
+  /* status */
+  --warning-bg: #fef3c7; --warning-fg: #92400e;
+  --badge-success-fg: #197E48;
+  --badge-critical-fg: #D92D20; --badge-critical-bg: #fbe9e8;
+  --switch-off: #7c8798;
+
+  /* radius, shadow */
+  --radius-md: 6px; --radius-lg: 8px; --radius-10: 10px; --radius-xl: 12px; --radius-full: 9999px;
+  --shadow-card: 0 1px 2px #14234f14, 0 6px 16px #14234f0f;
+
+  /* type */
+  --font: Inter, 'Nirmala UI', 'Noto Sans Tamil', 'Noto Sans Devanagari', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+  --font-mono: ui-monospace, monospace;
+  --font-size-xs: 12px; --font-size-sm: 13px; --font-size-base: 14px; --font-size-lg: 16px;
+  --font-size-xl: 18px; --font-size-2xl: 20px;
+
+  /* control heights: the guide's on a computer, finger-sized on touch screens (below) */
+  --control: 36px; --input: 34px;
+
+  /* motion, layers */
+  --transition-fast: 150ms ease; --transition-normal: 200ms ease;
+  --z-dropdown: 100; --z-sticky: 200; --z-toast: 1300;
+}
+@media (max-width: 58rem), (pointer: coarse) {
+  :root { --control: 44px; --input: 44px; }
+}
+/* The guide is light only; these carry its look into the app's dark theme. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #3a5ff0; --primary-hover: #4a6cf5; --key-edge: #1d37a8; --primary-light: #1d2c5e; --primary-tint: #2c4185;
+  --link: #bccbff; --text-heading: #e0e7ff;
+  --sidebar-bg-start: #182a5c; --sidebar-bg-end: #101d42;
+  --shadow-outline: 0 0 0 3px rgba(169, 189, 255, 0.25);
+  --card: #141f40; --bg: #0a1126; --glow: url('/glow-dark.webp'); --background-subtle: #1c2a52; --bg-hover: #1c2a52; --bg-table-header: #1c2a52; --bg-table-row: #182449;
+  --text: #eff2fb; --text-secondary: #d3daee; --text-tertiary: #b1bcd8; --muted: #a3afcd;
+  --border: #293965; --border-secondary: #3d5087;
+  --warning-bg: #3a2e10; --warning-fg: #e0a93b;
+  --badge-success-fg: #7fd6a6;
+  --badge-critical-fg: #ff9d94; --badge-critical-bg: #471f20;
+}
