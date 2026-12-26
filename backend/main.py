@@ -6,13 +6,16 @@ from typing import Annotated, Literal
 
 import httpx
 from dotenv import dotenv_values
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import offline
 
 SARVAM_URL = "https://api.sarvam.ai/speech-to-text"
 ENV_FILE = Path(__file__).with_name(".env")
 MAX_AUDIO_BYTES = 5 * 1024 * 1024  # 30 seconds of browser audio is well under 1 MB
+MAX_BODY_BYTES = MAX_AUDIO_BYTES + 1024 * 1024  # the recording and the words sent with it
 MAX_KEYTERMS = 50  # Sarvam's limit
 
 # Sarvam's errors, in words a shopkeeper can act on. 401 and 402 make the page stop listening.
@@ -23,6 +26,25 @@ ERRORS = {
 }
 
 app = FastAPI(title="Voice product entry")
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    """Turn a request away before its body is read."""
+    if request.method == "POST":
+        # Browsers refuse to send this header from another site, so other pages cannot spend the credits.
+        if "x-voice-entry" not in request.headers:
+            return JSONResponse({"detail": "Requests must come from the app."}, 403)
+        length = request.headers.get("content-length", "")
+        if not length.isdecimal():
+            return JSONResponse({"detail": "The size of the recording is missing."}, 411)
+        if int(length) > MAX_BODY_BYTES:
+            return JSONResponse({"detail": "The recording is too long."}, 413)
+    return await call_next(request)
+
+
+# A page whose web address was pointed at this computer (DNS rebinding) passes the header check, but not this.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 
 def api_key() -> str:
@@ -40,10 +62,7 @@ def vosk(  # not async: recognition keeps a processor busy, so it runs in a work
     audio: Annotated[UploadFile, File()],
     language: Annotated[Literal["en-IN", "en-US", "hi-IN"], Form()],
     words: Annotated[list[str], Form(max_length=2000)],
-    x_voice_entry: Annotated[str | None, Header()] = None,
 ) -> dict[str, str]:
-    if x_voice_entry is None:
-        raise HTTPException(403, "Requests must come from the app.")
     if language not in offline.languages():
         raise HTTPException(401, "Vosk is not installed for this language. See the README.")
     if not audio.size:
@@ -61,11 +80,7 @@ async def transcribe(
     audio: Annotated[UploadFile, File()],
     language: Annotated[Literal["en-IN", "en-US", "ta-IN", "hi-IN"], Form()],
     keyterms: Annotated[list[str], Form()] = [],
-    # Browsers refuse to send this header from another site, so other pages cannot spend the credits.
-    x_voice_entry: Annotated[str | None, Header()] = None,
 ) -> dict[str, str]:
-    if x_voice_entry is None:
-        raise HTTPException(403, "Requests must come from the app.")
     key = api_key()
     if not key:
         raise HTTPException(401, "No Sarvam API key is set. Add SARVAM_API_KEY to backend/.env.")
@@ -100,4 +115,8 @@ async def transcribe(
         print(f"Sarvam error {response.status_code}: {response.text[:500]}")
         status, message = ERRORS.get(response.status_code, (502, "Sarvam could not process the recording."))
         raise HTTPException(status, message)
-    return {"text": response.json()["transcript"].strip()}
+    try:
+        return {"text": response.json()["transcript"].strip()}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        print(f"Sarvam sent no transcript: {response.text[:500]}")
+        raise HTTPException(502, "Sarvam sent an answer the app could not read. Say it again.") from None
