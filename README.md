@@ -19,7 +19,7 @@ npm run build    # production files in dist/
 ### Vosk recognition (optional)
 
 Free, and works without internet: speech is recognised on this computer. English and Hindi only, as Vosk has no Tamil model.
-Needs Python 3.10 or newer and about 120 MB for the two language models.
+Needs Python 3.11 or newer and about 120 MB for the two language models.
 
 ```sh
 python -m venv backend/.venv
@@ -34,7 +34,7 @@ can be given sound-alikes in `SOUNDS` in `backend/offline.py`.
 
 ### Sarvam recognition (optional)
 
-Better suited to Tamil, Hindi and mixed speech than Chrome. Needs Python 3.10 or newer and a Sarvam API key.
+Better suited to Tamil, Hindi and mixed speech than Chrome. Needs Python 3.11 or newer and a Sarvam API key.
 
 ```sh
 python -m venv backend/.venv

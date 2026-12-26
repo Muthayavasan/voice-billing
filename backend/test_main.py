@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 import main
 import offline
 
-client = TestClient(main.app)
+client = TestClient(main.app, base_url="http://localhost")
 
 
 def send(sarvam=None, key="test-key", headers={"X-Voice-Entry": "1"}, audio=b"sound", **data):
@@ -46,12 +46,22 @@ class Transcribe(unittest.TestCase):
         self.assertEqual(send(httpx.ConnectTimeout("slow"))[0].status_code, 504)
         self.assertEqual(send(httpx.ConnectError("down"))[0].status_code, 502)
 
+    def test_an_answer_without_a_transcript_is_reported(self):
+        for reply in ({"json": {}}, {"json": []}, {"json": {"transcript": None}}, {"text": "<html>"}):
+            self.assertEqual(send(httpx.Response(200, **reply))[0].status_code, 502)
+
+    def test_a_body_of_unknown_size_is_refused(self):
+        response = client.post("/api/transcribe", headers={"X-Voice-Entry": "1"}, content=iter([b"x"]))
+        self.assertEqual(response.status_code, 411)
+
     def test_bad_requests_never_reach_sarvam(self):
         cases = [
             (401, {"key": ""}),
             (403, {"headers": {}}),
             (400, {"audio": b""}),
             (413, {"audio": b"x" * (main.MAX_AUDIO_BYTES + 1)}),
+            (413, {"audio": b"x" * (main.MAX_BODY_BYTES + 1)}),
+            (400, {"headers": {"X-Voice-Entry": "1", "Host": "evil.example:8000"}}),
             (422, {"language": "fr-FR"}),
         ]
         for status, case in cases:
